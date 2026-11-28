@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IK Atelier 4</title>
+<meta name="theme-color" content="#2f2f2f">
+<meta name="description" content="Indemnités kilométriques — Atelier 4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img class="logo" src="icons/logo-mark.svg" alt="Logo Atelier 4"><div><strong>Atelier 4</strong><small>Indemnités kilométriques</small></div></div>
+  <select id="yearSelect" aria-label="Année"></select>
+</header>
+
+<main>
+  <!-- SAISIE -->
+  <section id="view-saisie" class="view active">
+    <h1 id="formTitle">Nouveau déplacement</h1>
+    <form id="tripForm" autocomplete="off">
+      <label>Date<input type="date" id="fDate" required></label>
+
+      <label>Client / fournisseur
+        <div class="ac-wrap">
+          <input type="text" id="fNom" placeholder="Nom" required>
+          <ul class="ac-list" id="nomList"></ul>
+        </div>
+      </label>
+      <div class="seg" id="fType">
+        <button type="button" data-v="client" class="on">Client</button>
+        <button type="button" data-v="fournisseur">Fournisseur</button>
+        <button type="button" data-v="autre">Autre</button>
+      </div>
+
+      <label>Destination
+        <div class="ac-wrap">
+          <input type="text" id="fAdresse" placeholder="Ville ou adresse" required>
+          <ul class="ac-list" id="adrList"></ul>
+        </div>
+      </label>
+
+      <div class="row">
+        <label class="grow">Km aller
+          <div class="km-wrap"><input type="number" id="fKm" min="0" step="0.1" inputmode="decimal" required><span id="kmStatus" class="km-status"></span></div>
+        </label>
+        <label class="check"><input type="checkbox" id="fAR" checked> Aller-retour</label>
+      </div>
+      <p class="total-line">Distance retenue : <strong id="kmTotal">0 km</strong> · <span id="eurTotal">0,00 €</span></p>
+
+      <label>Motif <span class="opt">(facultatif)</span><input type="text" id="fMotif" placeholder="Rendez-vous, livraison, achat…"></label>
+
+      <div class="actions">
+        <button type="submit" class="btn primary" id="saveBtn">Enregistrer</button>
+        <button type="button" class="btn ghost" id="cancelEdit" hidden>Annuler</button>
+      </div>
+    </form>
+    <h2 class="sub">Derniers déplacements</h2>
+    <ul class="trips" id="recentList"></ul>
+  </section>
+
+  <!-- MOIS -->
+  <section id="view-mois" class="view">
+    <div class="months" id="monthTabs"></div>
+    <div class="summary" id="monthSummary"></div>
+    <ul class="trips" id="monthList"></ul>
+    <button class="btn primary block" id="pdfMonth">Exporter le PDF du mois</button>
+  </section>
+
+  <!-- ANNÉE -->
+  <section id="view-annee" class="view">
+    <div class="summary" id="yearSummary"></div>
+    <table class="ytable"><thead><tr><th>Mois</th><th>Trajets</th><th>Km</th><th>Montant</th></tr></thead><tbody id="yearBody"></tbody><tfoot id="yearFoot"></tfoot></table>
+    <label>Barème de l'année (€/km)<input type="number" id="yearRate" step="0.001" min="0" inputmode="decimal"></label>
+    <button class="btn primary block" id="pdfYear">Exporter le récapitulatif annuel</button>
+    <button class="btn ghost block" id="newYear">Ouvrir une nouvelle année</button>
+  </section>
+
+  <!-- CARNET -->
+  <section id="view-carnet" class="view">
+    <h1>Carnet d'adresses</h1>
+    <input type="search" id="carnetSearch" placeholder="Rechercher…">
+    <ul class="trips" id="carnetList"></ul>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section id="view-reglages" class="view">
+    <h1>Réglages</h1>
+    <fieldset>
+      <legend>Atelier (point de départ)</legend>
+      <label>Adresse de l'atelier
+        <div class="ac-wrap"><input type="text" id="sAtelier"><ul class="ac-list" id="atelierList"></ul></div>
+      </label>
+      <p class="hint" id="atelierCoords"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Identité et véhicule</legend>
+      <label>Nom<input type="text" id="sNom"></label>
+      <label>Entreprise<input type="text" id="sEntreprise"></label>
+      <label>Véhicule (marque, modèle, immatriculation)<input type="text" id="sVehicule"></label>
+      <label>Puissance fiscale (CV)<input type="number" id="sCV" min="1" max="20" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Calcul d'itinéraire</legend>
+      <label>Trajet<select id="sOptim"><option value="fastest">Le plus rapide</option><option value="shortest">Le plus court</option></select></label>
+      <label>Clé OpenRouteService <span class="opt">(secours si l'IGN ne répond pas)</span><input type="text" id="sOrs" placeholder="facultatif"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Signature</legend>
+      <canvas id="sigPad" width="600" height="200"></canvas>
+      <div class="actions"><button type="button" class="btn ghost" id="sigClear">Effacer</button><button type="button" class="btn primary" id="sigSave">Enregistrer la signature</button></div>
+    </fieldset>
+    <button class="btn primary block" id="saveSettings">Enregistrer les réglages</button>
+    <fieldset>
+      <legend>Sauvegarde</legend>
+      <p class="hint" id="lastBackup"></p>
+      <button class="btn primary block" id="backupBtn">Sauvegarder mes données</button>
+      <button class="btn ghost block" id="restoreBtn">Restaurer une sauvegarde</button>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    </fieldset>
+    <p class="hint center">Données enregistrées uniquement sur ce téléphone.</p>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-view="saisie" class="on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Saisie</button>
+  <button data-view="mois"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Mois</button>
+  <button data-view="annee"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Année</button>
+  <button data-view="carnet"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5"/></svg>Carnet</button>
+  <button data-view="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Réglages</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
